@@ -3,74 +3,95 @@ import skfuzzy as fuzz
 from skfuzzy import control as ctrl
 import matplotlib.pyplot as plt
 
-info = ctrl.Antecedent(np.arange(0, 101, 1), 'info')
-syarat = ctrl.Antecedent(np.arange(0, 101, 1), 'syarat')
-petugas = ctrl.Antecedent(np.arange(0, 101, 1), 'petugas')
-sarpras = ctrl.Antecedent(np.arange(0, 101, 1), 'sarpras')
+barang_terjual = ctrl.Antecedent(np.arange(0, 101, 1), 'barang_terjual')
+permintaan     = ctrl.Antecedent(np.arange(0, 301, 1), 'permintaan')
+harga_per_item = ctrl.Antecedent(np.arange(0, 100001, 1), 'harga_per_item')
+profit         = ctrl.Antecedent(np.arange(0, 4000001, 1), 'profit')
 
-kepuasan = ctrl.Consequent(np.arange(0, 401, 1), 'kepuasan')
+stok_makanan = ctrl.Consequent(np.arange(0, 1001, 1), 'stok_makanan')
 
-for var in [info, syarat, petugas, sarpras]:
-    var['tidak'] = fuzz.trimf(var.universe, [0, 0, 75])
-    var['cukup'] = fuzz.trimf(var.universe, [25, 75, 100])
-    var['memuaskan'] = fuzz.trimf(var.universe, [50, 100, 100])
+barang_terjual['rendah']  = fuzz.trimf(barang_terjual.universe, [0,  0,  50])
+barang_terjual['sedang']  = fuzz.trimf(barang_terjual.universe, [20, 50, 80])
+barang_terjual['tinggi']  = fuzz.trimf(barang_terjual.universe, [50, 100, 100])
 
-kepuasan['tidak'] = fuzz.trimf(kepuasan.universe, [0, 0, 100])
-kepuasan['kurang'] = fuzz.trimf(kepuasan.universe, [50, 100, 175])
-kepuasan['cukup'] = fuzz.trimf(kepuasan.universe, [100, 175, 275])
-kepuasan['memuaskan'] = fuzz.trimf(kepuasan.universe, [175, 275, 350])
-kepuasan['sangat'] = fuzz.trimf(kepuasan.universe, [275, 400, 400])
+permintaan['rendah']  = fuzz.trimf(permintaan.universe, [0,   0,   150])
+permintaan['sedang']  = fuzz.trimf(permintaan.universe, [50,  150, 250])
+permintaan['tinggi']  = fuzz.trimf(permintaan.universe, [150, 300, 300])
+
+harga_per_item['murah']   = fuzz.trimf(harga_per_item.universe, [0,      0,      50000])
+harga_per_item['sedang']  = fuzz.trimf(harga_per_item.universe, [20000,  50000,  80000])
+harga_per_item['mahal']   = fuzz.trimf(harga_per_item.universe, [50000,  100000, 100000])
+
+profit['rendah']  = fuzz.trimf(profit.universe, [0,       0,       2000000])
+profit['sedang']  = fuzz.trimf(profit.universe, [500000,  2000000, 3500000])
+profit['tinggi']  = fuzz.trimf(profit.universe, [2000000, 4000000, 4000000])
+
+stok_makanan['sedang']  = fuzz.trimf(stok_makanan.universe, [0,   500, 800])
+stok_makanan['banyak']  = fuzz.trimf(stok_makanan.universe, [500, 1000, 1000])
 
 rules = [
-    ctrl.Rule(info['tidak'] & syarat['tidak'] & petugas['tidak'] & sarpras['tidak'], kepuasan['tidak']),
-    ctrl.Rule(info['tidak'] & syarat['tidak'] & petugas['tidak'] & sarpras['cukup'], kepuasan['tidak']),
-    ctrl.Rule(info['tidak'] & syarat['tidak'] & petugas['tidak'] & sarpras['memuaskan'], kepuasan['tidak']),
+    ctrl.Rule(barang_terjual['tinggi'] & permintaan['tinggi'] & harga_per_item['murah'] & profit['tinggi'],
+              stok_makanan['banyak']),
 
-    ctrl.Rule(info['tidak'] & syarat['tidak'] & petugas['cukup'] & sarpras['tidak'], kepuasan['tidak']),
-    ctrl.Rule(info['tidak'] & syarat['tidak'] & petugas['cukup'] & sarpras['cukup'], kepuasan['tidak']),
-    ctrl.Rule(info['tidak'] & syarat['tidak'] & petugas['cukup'] & sarpras['memuaskan'], kepuasan['cukup']),
+    ctrl.Rule(barang_terjual['tinggi'] & permintaan['tinggi'] & harga_per_item['murah'] & profit['sedang'],
+              stok_makanan['sedang']),
 
-    ctrl.Rule(info['tidak'] & syarat['tidak'] & petugas['memuaskan'] & sarpras['tidak'], kepuasan['tidak']),
-    ctrl.Rule(info['tidak'] & syarat['tidak'] & petugas['memuaskan'] & sarpras['cukup'], kepuasan['cukup']),
-    ctrl.Rule(info['tidak'] & syarat['tidak'] & petugas['memuaskan'] & sarpras['memuaskan'], kepuasan['cukup']),
+    ctrl.Rule(barang_terjual['tinggi'] & permintaan['sedang'] & harga_per_item['murah'] & profit['sedang'],
+              stok_makanan['sedang']),
 
-    ctrl.Rule(info['cukup'] & syarat['cukup'] & petugas['cukup'] & sarpras['memuaskan'], kepuasan['memuaskan']),
-    ctrl.Rule(info['cukup'] & syarat['cukup'] & petugas['memuaskan'] & sarpras['memuaskan'], kepuasan['memuaskan']),
+    ctrl.Rule(barang_terjual['sedang'] & permintaan['tinggi'] & harga_per_item['murah'] & profit['sedang'],
+              stok_makanan['sedang']),
 
-    ctrl.Rule(info['cukup'] & syarat['memuaskan'] & petugas['memuaskan'] & sarpras['memuaskan'], kepuasan['sangat']),
-    ctrl.Rule(info['memuaskan'] & syarat['memuaskan'] & petugas['memuaskan'] & sarpras['memuaskan'], kepuasan['sangat'])
+    ctrl.Rule(barang_terjual['sedang'] & permintaan['tinggi'] & harga_per_item['murah'] & profit['tinggi'],
+              stok_makanan['banyak']),
+
+    ctrl.Rule(barang_terjual['rendah'] & permintaan['rendah'] & harga_per_item['sedang'] & profit['sedang'],
+              stok_makanan['sedang']),
 ]
 
-sistem = ctrl.ControlSystem(rules)
+sistem   = ctrl.ControlSystem(rules)
 simulasi = ctrl.ControlSystemSimulation(sistem)
 
-simulasi.input['info'] = 75
-simulasi.input['syarat'] = 60
-simulasi.input['petugas'] = 50
-simulasi.input['sarpras'] = 90
+simulasi.input['barang_terjual'] = 80
+simulasi.input['permintaan']     = 255
+simulasi.input['harga_per_item'] = 25000
+simulasi.input['profit']         = 3500000
 
 simulasi.compute()
 
-hasil = simulasi.output['kepuasan']
+hasil = simulasi.output['stok_makanan']
 
-print("="*50)
-print("HASIL PERHITUNGAN")
-print("="*50)
-print("Nilai Kepuasan :", round(hasil, 2))
+print("=" * 55)
+print("   HASIL PERHITUNGAN - STUDI KASUS 1 (TOKO HEWAN)")
+print("=" * 55)
+print(f"  Barang Terjual : 80 unit")
+print(f"  Permintaan     : 255 unit")
+print(f"  Harga per Item : Rp 25.000")
+print(f"  Profit         : Rp 3.500.000")
+print("-" * 55)
+print(f"  Stok Makanan   : {round(hasil, 2)} unit")
 
-if hasil < 100:
-    kategori = "Tidak Memuaskan"
-elif hasil < 175:
-    kategori = "Kurang Memuaskan"
-elif hasil < 275:
-    kategori = "Cukup Memuaskan"
-elif hasil < 350:
-    kategori = "Memuaskan"
+if hasil < 500:
+    kategori = "Sedang"
 else:
-    kategori = "Sangat Memuaskan"
+    kategori = "Banyak"
 
-print("Kategori       :", kategori)
-print("="*50)
+print(f"  Kategori       : {kategori}")
+print("=" * 55)
 
-kepuasan.view(sim=simulasi)
+barang_terjual.view(sim=simulasi)
+plt.title("Barang Terjual")
+
+permintaan.view(sim=simulasi)
+plt.title("Permintaan")
+
+harga_per_item.view(sim=simulasi)
+plt.title("Harga per Item")
+
+profit.view(sim=simulasi)
+plt.title("Profit")
+
+stok_makanan.view(sim=simulasi)
+plt.title("Stok Makanan (Output)")
+
 plt.show()
